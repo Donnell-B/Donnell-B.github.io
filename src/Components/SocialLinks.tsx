@@ -14,7 +14,7 @@ export const GitHub: SocialLinkCardProps = {
       </svg>
     </>
   ),
-  SocialLink: "https://www.github.com",
+  SocialLink: "https://www.github.com/Donnell-B",
   clickAction: ClickActions.openLink,
 };
 const email_addr = "hello@donnellb.dev";
