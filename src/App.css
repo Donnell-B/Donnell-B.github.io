@@ -7,10 +7,6 @@
 html {
   animation: fadeInAnimation ease 3s 1 forwards;
 }
-:root {
-  --main-bg-angle: random(-110, 0) deg;
-}
-
 @property --gradient-angle {
   syntax: "<angle>";
   initial-value: 110deg;
@@ -60,13 +56,6 @@ body {
   }
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-
 @keyframes bg-spin {
   0% {
     --gradient-angle: -110deg;
@@ -76,12 +65,6 @@ body {
   }
   100% {
     --gradient-angle: -110deg;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
   }
 }
 
