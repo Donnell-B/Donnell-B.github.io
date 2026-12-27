@@ -37,7 +37,24 @@ src/
     SocialLinks.tsx            The link cards' names, icons, URLs and tooltips
     SocialLinkCard.tsx         Renders one card and handles its click action
     Clock.tsx                  Live clock (Europe/London)
+    ClickActions.tsx           The things a card can do when clicked
+    SocialLinkCardProps.tsx    The settings type for one card
+  main.tsx                     Entry point: mounts <App /> into #root
+  index.css                    Base font settings and the Tailwind directives
+vite.config.ts                 Vite config (React plugin only)
+tailwind.config.js             Tells Tailwind which files to scan for class names
+postcss.config.js              Runs Tailwind and Autoprefixer on the CSS
+eslint.config.js               Lint rules (TypeScript, React Hooks, React Refresh)
 ```
+
+## How it works
+
+`index.html` loads `src/main.tsx`, which renders `App`. `App` draws two things:
+
+1. **`Clock`**: the current UK time, updated just under once a second.
+2. **The name card**: "DonnellB.dev", a status message, and one `SocialLinkCard` for each entry in the `SocialLinks` array.
+
+Each card is configured by a `SocialLinkCardProps` object in `SocialLinks.tsx`, and its `clickAction` decides what a click does. The cards use `onClickCapture` and `window.open` rather than an `href`, so their destinations live in those objects, not in the HTML.
 
 ### Adding a link card
 
@@ -46,6 +63,18 @@ Define a new `SocialLinkCardProps` object in `src/Components/SocialLinks.tsx`, t
 - `ClickActions.openLink`: opens `SocialLink` in a new tab
 - `ClickActions.copyTextToClipboard`: copies `clipboardCopyText` and briefly shows "Copied!"
 - `ClickActions.displayAltToolTip`: briefly swaps the tooltip to `AltToolTip`
+
+### Changing the status message
+
+Edit the text in the `<div className="message">` in `src/App.tsx`.
+
+## Styling
+
+- Almost all styles are in `src/App.css`, split into commented sections (layout and background, name card, link cards, clock). Tailwind utilities are applied there with `@apply` rather than as class names in the JSX.
+- **Background:** a six-colour gradient on `body` that drifts (`gradient` animation, 60s) and rotates (`bg-spin` animation, 180s). Change the colours in the `linear-gradient(...)` list.
+- **Name card:** `.card` is a translucent, blurred panel (cyan to fuchsia). The name font size drops from 84px to 54px below 520px wide.
+- **Fonts:** Quicksand (text) and VT323 (the clock), loaded from Google Fonts in `index.html`.
+- **Icon hover colours:** set per icon class (`.bi-at`, `.bi-folder2-open`) under "Custom Icon colours" at the end of `App.css`.
 
 ## Deploying
 
