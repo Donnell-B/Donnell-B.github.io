@@ -140,6 +140,19 @@ body {
   font-style: normal;
   font-size: 30px;
   @apply text-white;
+  display: inline-block;
+  cursor: default;
+}
+
+/* Clock tooltip: pin icon next to the location */
+.clockLocation {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.clockLocation svg {
+  width: 14px;
+  height: 14px;
 }
 .message {
   @apply text-white;
