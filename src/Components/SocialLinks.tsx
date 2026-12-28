@@ -1,6 +1,16 @@
 import { ClickActions } from "./ClickActions";
 import { SocialLinkCardProps } from "./SocialLinkCardProps";
 
+/*
+ * The link cards shown on the home page.
+ *
+ * To add a card, define another SocialLinkCardProps object here, then add it
+ * to the SocialLinks array in App.tsx (array order is display order).
+ * Icons are inline SVGs from Bootstrap Icons (https://icons.getbootstrap.com).
+ * Per-icon hover colours are set in App.css under "Custom Icon colours".
+ */
+
+/** Opens my GitHub profile. */
 export const GitHub: SocialLinkCardProps = {
   name: "GitHub",
   icon: (
@@ -14,10 +24,12 @@ export const GitHub: SocialLinkCardProps = {
       </svg>
     </>
   ),
-  SocialLink: "https://www.github.com",
+  SocialLink: "https://www.github.com/Donnell-B",
   clickAction: ClickActions.openLink,
 };
+/** Address used by the Email card. */
 const email_addr = "hello@donnellb.dev";
+/** Opens a new e-mail to me; the tooltip shows the address. */
 export const Email: SocialLinkCardProps = {
   name: "E-mail",
   icon: (
@@ -36,6 +48,7 @@ export const Email: SocialLinkCardProps = {
   ToolTip: email_addr,
 };
 
+/** Placeholder until the projects section exists: a click only swaps the tooltip text. */
 export const Projects: SocialLinkCardProps = {
   name: "Projects",
   icon: (
@@ -51,5 +64,5 @@ export const Projects: SocialLinkCardProps = {
   ),
   clickAction: ClickActions.displayAltToolTip,
   ToolTip: "Coming Soon!",
-  AltToolTip: "...2026 maybe?",
+  AltToolTip: "...2027 maybe?",
 };

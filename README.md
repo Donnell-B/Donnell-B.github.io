@@ -1,50 +1,87 @@
-# React + TypeScript + Vite
+# DonnellB.dev
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Source for my personal site, live at **[donnellb.dev](https://donnellb.dev)**.
 
-Currently, two official plugins are available:
+A single-page React app: a name card on an animated gradient background, a live London-time clock, and links to my GitHub, e-mail and (soon) projects.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Tech
 
-## Expanding the ESLint configuration
+- [React 18](https://react.dev) + TypeScript
+- [Vite](https://vite.dev) for dev server and builds
+- [Tailwind CSS](https://tailwindcss.com) (used through `@apply` in `src/App.css`)
+- [react-tooltip](https://react-tooltip.com) for the link tooltips
+- Hosted on GitHub Pages from the `gh-pages` branch, with the custom domain set in `public/CNAME`
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+## Running locally
 
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```sh
+npm install
+npm run dev       # start the dev server at http://localhost:5173
+npm run build     # type-check and build to dist/
+npm run preview   # serve the built dist/ locally
+npm run lint      # run ESLint
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+## Project layout
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
-
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
 ```
+index.html                     Page shell, fonts, meta and link-preview tags
+public/                        Copied as-is into the build
+  CNAME                        Custom domain for GitHub Pages
+  assets/window.svg            Favicon
+  assets/og-image.png          Link-preview image (1200×630)
+src/
+  App.tsx                      Page layout and the list of link cards
+  App.css                      Site styles
+  Components/
+    SocialLinks.tsx            The link cards' names, icons, URLs and tooltips
+    SocialLinkCard.tsx         Renders one card and handles its click action
+    Clock.tsx                  Live clock (Europe/London)
+    ClickActions.tsx           The things a card can do when clicked
+    SocialLinkCardProps.tsx    The settings type for one card
+  main.tsx                     Entry point: mounts <App /> into #root
+  index.css                    Base font settings and the Tailwind directives
+vite.config.ts                 Vite config (React plugin only)
+tailwind.config.js             Tells Tailwind which files to scan for class names
+postcss.config.js              Runs Tailwind and Autoprefixer on the CSS
+eslint.config.js               Lint rules (TypeScript, React Hooks, React Refresh)
+```
+
+## How it works
+
+`index.html` loads `src/main.tsx`, which renders `App`. `App` draws two things:
+
+1. **`Clock`**: the current UK time, updated just under once a second.
+2. **The name card**: "DonnellB.dev", a status message, and one `SocialLinkCard` for each entry in the `SocialLinks` array.
+
+Each card is configured by a `SocialLinkCardProps` object in `SocialLinks.tsx`, and its `clickAction` decides what a click does. The cards use `onClickCapture` and `window.open` rather than an `href`, so their destinations live in those objects, not in the HTML.
+
+### Adding a link card
+
+Define a new `SocialLinkCardProps` object in `src/Components/SocialLinks.tsx`, then add it to the `SocialLinks` array in `src/App.tsx`. Each card has a `clickAction`:
+
+- `ClickActions.openLink`: opens `SocialLink` in a new tab
+- `ClickActions.copyTextToClipboard`: copies `clipboardCopyText` and briefly shows "Copied!"
+- `ClickActions.displayAltToolTip`: briefly swaps the tooltip to `AltToolTip`
+
+### Changing the status message
+
+Edit the text in the `<div className="message">` in `src/App.tsx`.
+
+## Styling
+
+- Almost all styles are in `src/App.css`, split into commented sections (layout and background, name card, link cards, clock). Tailwind utilities are applied there with `@apply` rather than as class names in the JSX.
+- **Background:** a six-colour gradient on `body` that drifts (`gradient` animation, 60s) and rotates (`bg-spin` animation, 180s). Change the colours in the `linear-gradient(...)` list.
+- **Name card:** `.card` is a translucent, blurred panel (cyan to fuchsia). The name font size drops from 84px to 54px below 520px wide.
+- **Fonts:** Quicksand (text) and VT323 (the clock), loaded from Google Fonts in `index.html`.
+- **Icon hover colours:** set per icon class (`.bi-at`, `.bi-folder2-open`) under "Custom Icon colours" at the end of `App.css`.
+
+## Deploying
+
+```sh
+npm run deploy
+```
+
+This builds the site **from your local working copy** and pushes `dist/` to the `gh-pages` branch, which GitHub Pages serves. Commit and push your changes to `main` first, so the live site never runs code that isn't in the repo.
+
+If the site's look changes a lot, regenerate `public/assets/og-image.png` (a 1200×630 screenshot of the page) so link previews stay accurate.

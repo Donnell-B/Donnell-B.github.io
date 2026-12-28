@@ -3,8 +3,10 @@ import { SocialLinkCard } from "./Components/SocialLinkCard";
 import { Clock } from "./Components/Clock";
 import { Email, Projects, GitHub } from "./Components/SocialLinks";
 
+/** Link cards to show, in display order. Cards are defined in Components/SocialLinks.tsx. */
 const SocialLinks = [GitHub, Email, Projects];
 
+/** The whole page: the clock above a name card holding a status message and the link cards. */
 function App() {
   return (
     <>

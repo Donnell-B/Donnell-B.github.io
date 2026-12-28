@@ -1,3 +1,5 @@
+/* ---------- Layout and page background ---------- */
+
 #root {
   max-width: 1280px;
   margin: 0 auto;
@@ -7,10 +9,12 @@
 html {
   animation: fadeInAnimation ease 3s 1 forwards;
 }
-:root {
-  --main-bg-angle: random(-110, 0) deg;
-}
-
+/*
+ * The background is a six-colour gradient that slowly drifts (the "gradient"
+ * animation moves it, 60s) and rotates (the "bg-spin" animation changes its
+ * angle, 180s). @property registers --gradient-angle as an <angle> so the
+ * browser can animate it smoothly.
+ */
 @property --gradient-angle {
   syntax: "<angle>";
   initial-value: 110deg;
@@ -60,13 +64,6 @@ body {
   }
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-
 @keyframes bg-spin {
   0% {
     --gradient-angle: -110deg;
@@ -79,11 +76,7 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
-}
+/* ---------- Name card ---------- */
 
 .card {
   padding: 2em;
@@ -119,6 +112,8 @@ body {
   font-weight: 700;
 }
 
+/* ---------- Link cards (SocialLinkCard) ---------- */
+
 .connectionIcon {
   @apply flex-none;
   width: 60px;
@@ -137,12 +132,27 @@ body {
   @apply justify-center;
   gap: 10px;
 }
+/* ---------- Clock ---------- */
+
 .clock {
   font-family: "VT323", serif;
   font-weight: 400;
   font-style: normal;
   font-size: 30px;
   @apply text-white;
+  display: inline-block;
+  cursor: default;
+}
+
+/* Clock tooltip: pin icon next to the location */
+.clockLocation {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.clockLocation svg {
+  width: 14px;
+  height: 14px;
 }
 .message {
   @apply text-white;
