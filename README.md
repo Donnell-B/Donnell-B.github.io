@@ -78,10 +78,18 @@ Edit the text in the `<div className="message">` in `src/App.tsx`.
 
 ## Deploying
 
+GitHub Pages serves the `gh-pages` branch. Pushing to `main` does **not** update the live site; you deploy by hand, in one of two ways.
+
+### From GitHub (recommended)
+
+Go to **Actions → Deploy to GitHub Pages → Run workflow**, leave the branch as `main`, and click **Run workflow**. It builds `main` exactly as it is on GitHub and publishes it to `gh-pages`. The workflow is in `.github/workflows/deploy.yml` and refuses to run from any branch other than `main`.
+
+### From your machine
+
 ```sh
 npm run deploy
 ```
 
-This builds the site **from your local working copy** and pushes `dist/` to the `gh-pages` branch, which GitHub Pages serves. Commit and push your changes to `main` first, so the live site never runs code that isn't in the repo.
+This builds the site **from your local working copy** and pushes `dist/` to `gh-pages`. Make sure you're on an up-to-date `main` with no uncommitted changes, so the live site never runs code that isn't in the repo.
 
 If the site's look changes a lot, regenerate `public/assets/og-image.png` (a 1200×630 screenshot of the page) so link previews stay accurate.
