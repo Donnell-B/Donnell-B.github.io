@@ -39,12 +39,11 @@ jobs:
         run: npm run build
 
       # gh-pages pushes from its own clone, which doesn't inherit the login set
-      # up by the checkout step, so the token has to be in the remote URL.
+      # up by the checkout step, so the token goes in the repo URL passed with -r.
       - name: Publish dist/ to gh-pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          npx gh-pages -d dist -m "Deploy ${GITHUB_SHA::7} from main"
+          npx gh-pages -d dist -m "Deploy ${GITHUB_SHA::7} from main" -r "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
