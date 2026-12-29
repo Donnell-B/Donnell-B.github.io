@@ -2,13 +2,13 @@
 
 Source for my personal site, live at **[donnellb.dev](https://donnellb.dev)**.
 
-A single-page React app: a name card on an animated gradient background, a live London-time clock, and links to my GitHub, e-mail and (soon) projects.
+A single-page React app: my name standing on a horizon as a skyline, a live UK-time clock, and links to my GitHub, e-mail and (soon) projects as arches cut through the ground. The colours follow the time of day in Birmingham.
 
 ## Tech
 
 - [React 18](https://react.dev) + TypeScript
 - [Vite](https://vite.dev) for dev server and builds
-- [Tailwind CSS](https://tailwindcss.com) (used through `@apply` in `src/App.css`)
+- [Tailwind CSS](https://tailwindcss.com) (base styles, plus the site colours as utility classes)
 - [react-tooltip](https://react-tooltip.com) for the link tooltips
 - Hosted on GitHub Pages from the `gh-pages` branch, with the custom domain set in `public/CNAME`
 
@@ -32,49 +32,59 @@ public/                        Copied as-is into the build
   assets/og-image.png          Link-preview image (1200×630)
 src/
   App.tsx                      Page layout and the list of link cards
-  App.css                      Site styles
+  App.css                      Layout and component styles
+  theme.css                    Colours, font and spacing shared by every page
   Components/
+    Page.tsx                   The layout every page shares
+    Title.tsx                  The page title on the horizon, with a clock for its "o"
+    useSky.ts                  UK time, and which palette it calls for
     SocialLinks.tsx            The link cards' names, icons, URLs and tooltips
     SocialLinkCard.tsx         Renders one card and handles its click action
     Clock.tsx                  Live clock (Europe/London)
     ClickActions.tsx           The things a card can do when clicked
     SocialLinkCardProps.tsx    The settings type for one card
   main.tsx                     Entry point: mounts <App /> into #root
-  index.css                    Base font settings and the Tailwind directives
+  index.css                    Text rendering settings and the Tailwind directives
 vite.config.ts                 Vite config (React plugin only)
-tailwind.config.js             Tells Tailwind which files to scan for class names
+tailwind.config.js             Files to scan for class names, and the site colours
 postcss.config.js              Runs Tailwind and Autoprefixer on the CSS
 eslint.config.js               Lint rules (TypeScript, React Hooks, React Refresh)
 ```
 
 ## How it works
 
-`index.html` loads `src/main.tsx`, which renders `App`. `App` draws two things:
+`index.html` loads `src/main.tsx`, which renders `App`. `App` draws a `Page`, which has two parts:
 
-1. **`Clock`**: the current UK time, updated just under once a second.
-2. **The name card**: "DonnellB.dev", a status message, and one `SocialLinkCard` for each entry in the `SocialLinks` array.
+1. **The sky**: the `Clock` (current UK time, updated just under once a second) and the `Title`. The first "o" in the title is a working clock face; clicking it skips to the next part of the day, and a full lap returns to the real time.
+2. **The ground**: whatever is inside `<Page>`. On the home page that is a status message and one `SocialLinkCard` for each entry in the `SocialLinks` array.
 
-Each card is configured by a `SocialLinkCardProps` object in `SocialLinks.tsx`, and its `clickAction` decides what a click does. The cards use `onClickCapture` and `window.open` rather than an `href`, so their destinations live in those objects, not in the HTML.
+Each card is configured by a `SocialLinkCardProps` object in `SocialLinks.tsx`, and its `clickAction` decides what a click does. Cards that open something are links; the others are buttons.
 
 ### Adding a link card
 
 Define a new `SocialLinkCardProps` object in `src/Components/SocialLinks.tsx`, then add it to the `SocialLinks` array in `src/App.tsx`. For a social profile, build the object with `socialProfile({ name, username, url, icon })`, which opens the profile on click and shows the username on hover. Otherwise, set a `clickAction`:
 
-- `ClickActions.openLink`: opens `SocialLink` in a new tab
+- `ClickActions.openLink`: opens `SocialLink` (web pages in a new tab)
 - `ClickActions.copyTextToClipboard`: copies `clipboardCopyText` and briefly shows "Copied!"
 - `ClickActions.displayAltToolTip`: briefly swaps the tooltip to `AltToolTip`
 
+Set `unfinished: true` to draw a card as a dashed outline.
+
+### Adding a page
+
+Wrap its content in `<Page title="Projects">...</Page>` to get the clock, the title and the colours.
+
 ### Changing the status message
 
-Edit the text in the `<div className="message">` in `src/App.tsx`.
+Edit the text in the `<p className="message">` in `src/App.tsx`.
 
 ## Styling
 
-- Almost all styles are in `src/App.css`, split into commented sections (layout and background, name card, link cards, clock). Tailwind utilities are applied there with `@apply` rather than as class names in the JSX.
-- **Background:** a six-colour gradient on `body` that drifts (`gradient` animation, 60s) and rotates (`bg-spin` animation, 180s). Change the colours in the `linear-gradient(...)` list.
-- **Name card:** `.card` is a translucent, blurred panel (cyan to fuchsia). The name font size drops from 84px to 54px below 520px wide.
-- **Fonts:** Quicksand (text) and VT323 (the clock), loaded from Google Fonts in `index.html`.
-- **Icon hover colours:** set per icon class (`.bi-at`, `.bi-folder2-open`) under "Custom Icon colours" at the end of `App.css`.
+- **Colours:** every page is two flat colours, `--sky` and `--ground`, plus one highlight, `--sun`, for the clock face, tooltips and whatever is hovered or focused. `src/theme.css` has a palette for each part of the day: morning (5am to 9am), day (to 5pm), evening (to 9pm) and night. The hours are in `useSky.ts`.
+- **Rule of thumb:** things you can click are cut out of the ground, so the sky shows through.
+- **Tailwind:** the same colours are available as classes such as `bg-ground` and `text-sky`, and under the names shadcn/ui components use (`background`, `primary`, `card` and so on).
+- **Font:** Outfit, loaded from Google Fonts in `index.html`.
+- **Motion:** the page rises into place once on load. All animation is off for visitors who ask for reduced motion.
 
 ## Deploying
 

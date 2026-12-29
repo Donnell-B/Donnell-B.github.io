@@ -1,0 +1,88 @@
+/*
+ * The site theme. Every page is two flat colours plus one highlight:
+ *
+ *   --sky      the background, and anything cut out of the ground
+ *   --ground   the ground, and any text standing on the horizon
+ *   --sun      the clock face, tooltips, and whatever is hovered or focused
+ *   --on-sun   text and icons drawn on top of --sun
+ *
+ * The four palettes follow the time of day in Birmingham. <Page> sets data-sky
+ * on <html>. Tailwind (and any shadcn/ui component) can use the same colours by
+ * name; see tailwind.config.js.
+ *
+ * Registering the colours with @property lets the browser fade between
+ * palettes. They start white, so the page also fades in on load.
+ */
+@property --sky {
+  syntax: "<color>";
+  initial-value: #fff;
+  inherits: true;
+}
+@property --ground {
+  syntax: "<color>";
+  initial-value: #fff;
+  inherits: true;
+}
+@property --sun {
+  syntax: "<color>";
+  initial-value: #fff;
+  inherits: true;
+}
+@property --on-sun {
+  syntax: "<color>";
+  initial-value: #fff;
+  inherits: true;
+}
+
+[data-sky="morning"] {
+  --sky: #f0d0d6;
+  --ground: #5c3b70;
+  --sun: #f2ac94;
+  --on-sun: #4a2c5e;
+}
+[data-sky="day"] {
+  --sky: #cde5dd;
+  --ground: #2f5482;
+  --sun: #f3d083;
+  --on-sun: #2f5482;
+}
+[data-sky="evening"] {
+  --sky: #edb497;
+  --ground: #4a3160;
+  --sun: #f7dba4;
+  --on-sun: #4a3160;
+}
+[data-sky="night"] {
+  --sky: #28244a;
+  --ground: #a6aedb;
+  --sun: #f3e8c9;
+  --on-sun: #28244a;
+}
+
+:root {
+  --font: "Outfit", system-ui, sans-serif;
+  /* Space between the content and the edge of the screen. */
+  --gutter: clamp(1rem, 5vw, 5rem);
+  /* Gap between cards; reads as the pillar between two arches. */
+  --pillar: clamp(0.625rem, 2vw, 1.75rem);
+
+  font-family: var(--font);
+  background: var(--sky);
+  color: var(--ground);
+  transition: --sky 0.9s, --ground 0.9s, --sun 0.9s, --on-sun 0.9s;
+}
+
+:focus-visible {
+  outline: 4px solid var(--sun);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  :root {
+    animation: none !important;
+    transition: none !important;
+  }
+}

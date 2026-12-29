@@ -1,146 +1,150 @@
-/* ---------- Layout and page background ---------- */
+/* Colours, font and spacing come from theme.css. */
 
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
-}
-html {
-  animation: fadeInAnimation ease 3s 1 forwards;
-}
-/*
- * The background is a six-colour gradient that slowly drifts (the "gradient"
- * animation moves it, 60s) and rotates (the "bg-spin" animation changes its
- * angle, 180s). @property registers --gradient-angle as an <angle> so the
- * browser can animate it smoothly.
- */
-@property --gradient-angle {
-  syntax: "<angle>";
-  initial-value: 110deg;
-  inherits: false;
-}
+/* ---------- Page: sky above, ground below ---------- */
 
-body {
-  padding: 0;
-  margin: 0;
+.page {
   display: flex;
-  place-items: center;
+  flex-direction: column;
   min-width: 320px;
-  height: 100%;
-  background: linear-gradient(
-    var(--gradient-angle),
-    #ff2a00,
-    #e73c7e,
-    #57018c,
-    #0054db,
-    #1cad8b,
-    #23d5ab
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-x: clip;
+  /* Sizes the title to fill the page width, from --chars (set by <Page>). */
+  --title-size: min(
+    calc((100vw - 2 * var(--gutter)) / (var(--chars) * 0.53)),
+    42svh
   );
-  background-size: 400% 400%;
-  animation: gradient 60s ease infinite alternate, bg-spin 180s linear infinite;
+}
+
+.sky {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: var(--gutter) var(--gutter) 0;
+}
+
+.ground {
+  display: flex;
+  flex-direction: column;
+  min-height: 32vh;
+  min-height: 32svh;
+  background: var(--ground);
+  color: var(--sky);
+  padding: clamp(1.25rem, 3vw, 2.25rem) var(--gutter) 0;
+}
+
+/* Makes room under the horizon for the tail of a "g", "j", "p", "q" or "y". */
+.ground.belowTitleTails {
+  padding-top: calc(var(--title-size) * 0.22 + 1.25rem);
+}
+
+/* On load the title and the ground rise into place together. */
+.title,
+.ground {
+  animation: rise 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+@keyframes rise {
+  from {
+    transform: translateY(30vh);
+  }
+}
+
+/* ---------- Title: stands on the horizon ---------- */
+
+.title {
+  position: relative;
+  z-index: 1;
+}
+
+.titleText {
+  font-size: var(--title-size);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  /* Puts Outfit's baseline just under the horizon so the letters join it. */
+  margin-bottom: -0.14em;
+  /* Lines the first letter's stem up with the text below. */
+  margin-left: -0.06em;
+}
+
+/*
+ * Letters are ground-coloured above the horizon and sky-coloured below it, so
+ * a descender (the "j" in "Projects") still shows against the ground.
+ */
+.titleLetters {
+  color: transparent;
+  background: linear-gradient(var(--ground) 1.03em, var(--sky) 0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  /* The tight letter-spacing would otherwise clip the last letter's edge. */
+  padding-right: 0.06em;
+  margin-right: -0.06em;
+}
+
+.titleSuffix {
+  font-size: 0.3em;
+  letter-spacing: 0;
+  margin-left: 0.15em;
+}
+
+/* The first "o" in a title is a working clock. */
+.titleClock {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin: 0 0.02em -0.01em 0.035em;
+  border-radius: 50%;
+  letter-spacing: 0;
+  vertical-align: baseline;
+  cursor: pointer;
+}
+.titleClock:focus-visible {
+  outline-color: var(--ground);
+}
+.titleClock svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
   height: 100%;
+  transition: transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
 }
-
-@keyframes gradient {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+.titleClock:hover svg {
+  transform: rotate(-10deg);
 }
-
-@keyframes fadeInAnimation {
-  0% {
-    opacity: 0;
-  }
-
-  100% {
-    opacity: 1;
-  }
+.titleClock:active svg {
+  transform: scale(0.92);
 }
-
-@keyframes bg-spin {
-  0% {
-    --gradient-angle: -110deg;
-  }
-  50% {
-    --gradient-angle: 420deg;
-  }
-  100% {
-    --gradient-angle: -110deg;
+.titleClock circle {
+  fill: var(--sun);
+  stroke: var(--ground);
+  stroke-width: 13;
+}
+.titleClock line {
+  stroke: var(--on-sun);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transform-origin: 50px 50px;
+  transition: transform 1.4s cubic-bezier(0.3, 0, 0.2, 1);
+  animation: wind 1.4s cubic-bezier(0.3, 0, 0.2, 1) backwards;
+}
+/* On load the hands wind from twelve to the current time. */
+@keyframes wind {
+  from {
+    transform: rotate(0);
   }
 }
 
-/* ---------- Name card ---------- */
-
-.card {
-  padding: 2em;
-  border: 1px solid black;
-  box-shadow: 0px 0px 40px 1px #000000;
-  @apply bg-gradient-to-b from-cyan-600/40 to-fuchsia-900/40;
-  min-width: 320px;
-  min-height: 500px;
-  max-width: 500px;
-  @apply flex;
-  @apply flex-col;
-  @apply justify-around;
-  @apply backdrop-blur-md;
-}
-
-.name {
-  font-family: "Quicksand", serif;
-  font-weight: 700;
-  font-style: normal;
-  font-size: 84px;
-  @apply text-slate-100;
-}
-@media screen and (max-width: 520px) {
-  .name {
-    font-size: 54px;
-  }
-}
-
-.domain {
-  @apply text-slate-100;
-  font-size: 10px;
-  font-family: "Quicksand", serif;
-  font-weight: 700;
-}
-
-/* ---------- Link cards (SocialLinkCard) ---------- */
-
-.connectionIcon {
-  @apply flex-none;
-  width: 60px;
-  height: 80px;
-  @apply text-slate-200;
-  @apply transition-all;
-  @apply transition;
-  font-family: "Quicksand", serif;
-  font-weight: 500;
-}
-
-.connections {
-  @apply flex;
-  @apply flex-none;
-  @apply flex-wrap;
-  @apply justify-center;
-  gap: 10px;
-}
 /* ---------- Clock ---------- */
 
 .clock {
-  font-family: "VT323", serif;
-  font-weight: 400;
-  font-style: normal;
-  font-size: 30px;
-  @apply text-white;
-  display: inline-block;
+  align-self: flex-end;
+  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
   cursor: default;
 }
 
@@ -154,37 +158,92 @@ body {
   width: 14px;
   height: 14px;
 }
+
+/* ---------- Status message ---------- */
+
 .message {
-  @apply text-white;
-  font-family: "Quicksand", serif;
-  font-weight: 700;
+  font-size: clamp(1.25rem, 2.6vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
-.connectionIcon:hover {
-  @apply drop-shadow-lg;
-  @apply text-white;
-  @apply duration-300;
-  @apply scale-105;
-  transform: translate(0, -2px);
-  @apply transition;
-}
-.tooltip {
-  font-family: "Quicksand", serif;
-  font-weight: 700;
-  @apply rounded-xl !important;
-  padding: 7px !important;
-  margin: 2px !important;
+/* ---------- Link cards (SocialLinkCard): arches cut through the ground ---------- */
+
+.connections {
+  /* A row of small arches standing on the bottom edge of the screen. */
+  margin-top: auto;
+  padding-top: 3.5rem; /* room for a card's tooltip under the message */
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pillar);
 }
 
-/* Custom Icon colours  */
-.connectionIcon:hover {
-  .bi-at {
-    @apply transition-all;
-    @apply text-blue-300;
+.connection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  width: clamp(5.5rem, 11vw, 9rem);
+  height: clamp(7.5rem, 13vw, 10.5rem);
+  padding-bottom: 1rem;
+  border-radius: 999px 999px 0 0;
+  background: var(--sky);
+  color: var(--ground);
+  font-size: clamp(1rem, 1.4vw, 1.1875rem);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.connection svg {
+  width: clamp(2rem, 3.4vw, 2.75rem);
+  height: clamp(2rem, 3.4vw, 2.75rem);
+  transition: transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+/* Not built yet: only the outline of the arch is marked out. */
+.connection.unfinished {
+  background: transparent;
+  color: var(--sky);
+  border: 2px dashed var(--sky);
+  border-bottom: 0;
+}
+
+/* The light comes on in the arch you're pointing at. */
+.connection:hover,
+.connection:focus-visible {
+  background: var(--sun);
+  border-color: var(--sun);
+  color: var(--on-sun);
+}
+.connection:hover svg,
+.connection:focus-visible svg {
+  transform: translateY(-4px);
+}
+.connection:active svg {
+  transform: translateY(0);
+}
+
+/* With room to spare, the links sit beside the message instead of under it. */
+@media (min-width: 900px) {
+  .ground:has(> .connections) {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 2rem;
   }
+}
 
-  .bi-folder2-open {
-    @apply transition-all;
-    @apply text-yellow-200;
-  }
+/* ---------- Tooltips ---------- */
+
+/* The class is doubled to outrank react-tooltip's own styles. */
+.tooltip.tooltip {
+  --rt-color-dark: var(--sun);
+  --rt-color-white: var(--on-sun);
+  --rt-opacity: 1;
+  z-index: 2;
+  /* Small enough to fit above the end cards on a phone. */
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  border-radius: 0.75rem;
 }

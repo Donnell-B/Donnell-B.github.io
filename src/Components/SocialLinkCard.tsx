@@ -3,17 +3,15 @@ import { Tooltip } from "react-tooltip";
 import { ClickActions } from "./ClickActions";
 import { SocialLinkCardProps } from "./SocialLinkCardProps";
 
-/** Opens a URL in a new tab without sending a referrer. */
-const openLink = (url: string) => {
-  window.open(url, "_blank", "noreferrer");
-};
 /** Copies text to the visitor's clipboard. */
 const copyLink = (clipboardText: string) => {
   navigator.clipboard.writeText(clipboardText);
 };
 
 /**
- * One clickable link card: an icon with a label, and an optional tooltip.
+ * One link card: an arch with an icon, a label and an optional tooltip.
+ * It is a real link when it opens something, and a button otherwise, so both
+ * work from the keyboard.
  *
  * What a click does depends on `clickAction` (see {@link ClickActions}).
  * Tooltip changes from a click last 2 seconds, then revert to `ToolTip`.
@@ -26,6 +24,7 @@ export function SocialLinkCard({
   SocialLink,
   icon,
   AltToolTip,
+  unfinished,
 }: SocialLinkCardProps) {
   const [currentToolTipText, updateToolTipText] = useState(ToolTip);
 
@@ -57,30 +56,37 @@ export function SocialLinkCard({
     );
   }
 
+  const className = unfinished ? "connection unfinished" : "connection";
+  const isWebPage = SocialLink?.startsWith("http");
+
   return (
     <>
-      <a
-        id={name}
-        onClickCapture={() => {
-          switch (clickAction) {
-            case ClickActions.copyTextToClipboard:
-              return copyAndChangeToolTip("Copied!", clipboardCopyText ?? "");
-            case ClickActions.openLink:
-              return openLink(SocialLink ?? ".");
-            case ClickActions.displayAltToolTip:
-              return changeToolTip(AltToolTip ?? "");
-
-            default:
-            case ClickActions.None:
-              return function empty() {};
-          }
-        }}
-        style={{ cursor: "pointer" }}>
-        <div className="connectionIcon">
+      {clickAction === ClickActions.openLink ? (
+        <a
+          id={name}
+          className={className}
+          href={SocialLink}
+          // Web pages open in a new tab; mailto: links open the mail app.
+          target={isWebPage ? "_blank" : undefined}
+          rel="noreferrer">
           {icon}
           {name}
-        </div>
-      </a>
+        </a>
+      ) : (
+        <button
+          type="button"
+          id={name}
+          className={className}
+          onClick={() => {
+            if (clickAction === ClickActions.copyTextToClipboard)
+              copyAndChangeToolTip("Copied!", clipboardCopyText ?? "");
+            if (clickAction === ClickActions.displayAltToolTip)
+              changeToolTip(AltToolTip ?? "");
+          }}>
+          {icon}
+          {name}
+        </button>
+      )}
       {ToolTip != undefined ? generateToolTip() : <></>}
     </>
   );
