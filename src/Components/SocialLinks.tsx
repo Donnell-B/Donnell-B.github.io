@@ -1,3 +1,4 @@
+import { ReactElement } from "react";
 import { ClickActions } from "./ClickActions";
 import { SocialLinkCardProps } from "./SocialLinkCardProps";
 
@@ -6,13 +7,32 @@ import { SocialLinkCardProps } from "./SocialLinkCardProps";
  *
  * To add a card, define another SocialLinkCardProps object here, then add it
  * to the SocialLinks array in App.tsx (array order is display order).
+ * For a social profile, build the object with socialProfile() so that hovering
+ * shows the username.
  * Icons are inline SVGs from Bootstrap Icons (https://icons.getbootstrap.com).
  * Per-icon hover colours are set in App.css under "Custom Icon colours".
  */
 
-/** Opens my GitHub profile. */
-export const GitHub: SocialLinkCardProps = {
+/** Builds a card that opens a social profile and shows its username on hover. */
+function socialProfile(profile: {
+  name: string;
+  username: string;
+  url: string;
+  icon: ReactElement;
+}): SocialLinkCardProps {
+  return {
+    name: profile.name,
+    icon: profile.icon,
+    SocialLink: profile.url,
+    clickAction: ClickActions.openLink,
+    ToolTip: profile.username,
+  };
+}
+
+/** Opens my GitHub profile; the tooltip shows the username. */
+export const GitHub = socialProfile({
   name: "GitHub",
+  username: "Donnell-B",
   icon: (
     <>
       <svg
@@ -24,9 +44,9 @@ export const GitHub: SocialLinkCardProps = {
       </svg>
     </>
   ),
-  SocialLink: "https://www.github.com/Donnell-B",
-  clickAction: ClickActions.openLink,
-};
+  url: "https://www.github.com/Donnell-B",
+});
+
 /** Address used by the Email card. */
 const email_addr = "hello@donnellb.dev";
 /** Opens a new e-mail to me; the tooltip shows the address. */

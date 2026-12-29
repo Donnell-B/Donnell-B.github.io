@@ -58,7 +58,7 @@ Each card is configured by a `SocialLinkCardProps` object in `SocialLinks.tsx`, 
 
 ### Adding a link card
 
-Define a new `SocialLinkCardProps` object in `src/Components/SocialLinks.tsx`, then add it to the `SocialLinks` array in `src/App.tsx`. Each card has a `clickAction`:
+Define a new `SocialLinkCardProps` object in `src/Components/SocialLinks.tsx`, then add it to the `SocialLinks` array in `src/App.tsx`. For a social profile, build the object with `socialProfile({ name, username, url, icon })`, which opens the profile on click and shows the username on hover. Otherwise, set a `clickAction`:
 
 - `ClickActions.openLink`: opens `SocialLink` in a new tab
 - `ClickActions.copyTextToClipboard`: copies `clipboardCopyText` and briefly shows "Copied!"
