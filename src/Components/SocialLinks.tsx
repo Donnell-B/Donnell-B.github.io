@@ -87,5 +87,4 @@ export const Projects: SocialLinkCardProps = {
   clickAction: ClickActions.displayAltToolTip,
   ToolTip: "Coming Soon!",
   AltToolTip: "...2027 maybe?",
-  unfinished: true,
 };

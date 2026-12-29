@@ -2,7 +2,7 @@
 
 Source for my personal site, live at **[donnellb.dev](https://donnellb.dev)**.
 
-A single-page React app: my name standing on a horizon as a skyline, a live UK-time clock, and links to my GitHub, e-mail and (soon) projects as arches cut through the ground. The colours follow the time of day in Birmingham.
+A single-page React app: the day as 24 stripes, black at midnight and white at noon, with a live UK-time clock in the current one. Below are my name and links to my GitHub, e-mail and (soon) projects, on the current hour's shade of grey.
 
 ## Tech
 
@@ -36,8 +36,9 @@ src/
   theme.css                    Colours, font and spacing shared by every page
   Components/
     Page.tsx                   The layout every page shares
-    Title.tsx                  The page title on the horizon, with a clock for its "o"
-    useSky.ts                  UK time, and which palette it calls for
+    Title.tsx                  The page title, sized to fit the page
+    Stripes.tsx                The 24 stripes, one for each hour
+    useHour.ts                 UK time, and the shade of grey for each hour
     SocialLinks.tsx            The link cards' names, icons, URLs and tooltips
     SocialLinkCard.tsx         Renders one card and handles its click action
     Clock.tsx                  Live clock (Europe/London)
@@ -55,8 +56,8 @@ eslint.config.js               Lint rules (TypeScript, React Hooks, React Refres
 
 `index.html` loads `src/main.tsx`, which renders `App`. `App` draws a `Page`, which has two parts:
 
-1. **The sky**: the `Clock` (current UK time, updated just under once a second) and the `Title`. The first "o" in the title is a working clock face; clicking it skips to the next part of the day, and a full lap returns to the real time.
-2. **The ground**: whatever is inside `<Page>`. On the home page that is a status message and one `SocialLinkCard` for each entry in the `SocialLinks` array.
+1. **The stripes**: one for each hour. The current hour's stripe is open and holds the `Clock` (updated just under once a second). Clicking another stripe opens it and gives the page its shade; a dot marks the current hour, and clicking that goes back to following the time.
+2. **The content**: the `Title`, then whatever is inside `<Page>`. On the home page that is a status message and one `SocialLinkCard` for each entry in the `SocialLinks` array.
 
 Each card is configured by a `SocialLinkCardProps` object in `SocialLinks.tsx`, and its `clickAction` decides what a click does. Cards that open something are links; the others are buttons.
 
@@ -68,11 +69,9 @@ Define a new `SocialLinkCardProps` object in `src/Components/SocialLinks.tsx`, t
 - `ClickActions.copyTextToClipboard`: copies `clipboardCopyText` and briefly shows "Copied!"
 - `ClickActions.displayAltToolTip`: briefly swaps the tooltip to `AltToolTip`
 
-Set `unfinished: true` to draw a card as a dashed outline.
-
 ### Adding a page
 
-Wrap its content in `<Page title="Projects">...</Page>` to get the clock, the title and the colours.
+Wrap its content in `<Page title="Projects">...</Page>` to get the stripes, the title and the colours.
 
 ### Changing the status message
 
@@ -80,11 +79,11 @@ Edit the text in the `<p className="message">` in `src/App.tsx`.
 
 ## Styling
 
-- **Colours:** every page is two flat colours, `--sky` and `--ground`, plus one highlight, `--sun`, for the clock face, tooltips and whatever is hovered or focused. `src/theme.css` has a palette for each part of the day: morning (5am to 9am), day (to 5pm), evening (to 9pm) and night. The hours are in `useSky.ts`.
-- **Rule of thumb:** things you can click are cut out of the ground, so the sky shows through.
-- **Tailwind:** the same colours are available as classes such as `bg-ground` and `text-sky`, and under the names shadcn/ui components use (`background`, `primary`, `card` and so on).
-- **Font:** Outfit, loaded from Google Fonts in `index.html`.
-- **Motion:** the page rises into place once on load. All animation is off for visitors who ask for reduced motion.
+- **Colours:** every page is one shade of grey, `--ground`, with black or white text and icons, `--ink`. `src/Components/useHour.ts` works out both from the hour in the UK and always picks the more readable of black and white.
+- **Rule of thumb:** whatever is hovered or focused swaps the two colours, and so do tooltips.
+- **Tailwind:** the same colours are available as classes such as `bg-ground` and `text-ink`, and under the names shadcn/ui components use (`background`, `primary`, `card` and so on).
+- **Font:** Space Mono, loaded from Google Fonts in `index.html`.
+- **Motion:** stripes slide open and the shades fade. All of it is off for visitors who ask for reduced motion.
 
 ## Deploying
 

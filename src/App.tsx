@@ -6,7 +6,7 @@ import { Email, Projects, GitHub } from "./Components/SocialLinks";
 /** Link cards to show, in display order. Cards are defined in Components/SocialLinks.tsx. */
 const SocialLinks = [GitHub, Email, Projects];
 
-/** The home page: my name on the horizon, a status message, and the link cards. */
+/** The home page: my name, a status message, and the link cards. */
 function App() {
   return (
     <Page title="DonnellB" titleSuffix=".dev">

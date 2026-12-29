@@ -1,6 +1,6 @@
 /* Colours, font and spacing come from theme.css. */
 
-/* ---------- Page: sky above, ground below ---------- */
+/* ---------- Page: the day in stripes, with the content below ---------- */
 
 .page {
   display: flex;
@@ -8,228 +8,165 @@
   min-width: 320px;
   min-height: 100vh;
   min-height: 100svh;
-  overflow-x: clip;
-  /* Sizes the title to fill the page width, from --chars (set by <Page>). */
-  --title-size: min(
-    calc((100vw - 2 * var(--gutter)) / (var(--chars) * 0.53)),
-    42svh
-  );
 }
 
-.sky {
-  flex: 1 0 auto;
+.content {
+  display: grid;
+  gap: 0.75rem 2.5rem;
+  padding: clamp(1.75rem, 4vw, 3rem) var(--gutter) clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* ---------- Stripes: one for each hour ---------- */
+
+.stripes {
+  flex: 1 0 11rem;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 2rem;
-  padding: var(--gutter) var(--gutter) 0;
 }
 
-.ground {
-  display: flex;
-  flex-direction: column;
-  min-height: 32vh;
-  min-height: 32svh;
-  background: var(--ground);
-  color: var(--sky);
-  padding: clamp(1.25rem, 3vw, 2.25rem) var(--gutter) 0;
-}
-
-/* Makes room under the horizon for the tail of a "g", "j", "p", "q" or "y". */
-.ground.belowTitleTails {
-  padding-top: calc(var(--title-size) * 0.22 + 1.25rem);
-}
-
-/* On load the title and the ground rise into place together. */
-.title,
-.ground {
-  animation: rise 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
-}
-@keyframes rise {
-  from {
-    transform: translateY(30vh);
-  }
-}
-
-/* ---------- Title: stands on the horizon ---------- */
-
-.title {
+.stripe {
   position: relative;
-  z-index: 1;
-}
-
-.titleText {
-  font-size: var(--title-size);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-  /* Puts Outfit's baseline just under the horizon so the letters join it. */
-  margin-bottom: -0.14em;
-  /* Lines the first letter's stem up with the text below. */
-  margin-left: -0.06em;
-}
-
-/*
- * Letters are ground-coloured above the horizon and sky-coloured below it, so
- * a descender (the "j" in "Projects") still shows against the ground.
- */
-.titleLetters {
-  color: transparent;
-  background: linear-gradient(var(--ground) 1.03em, var(--sky) 0);
-  -webkit-background-clip: text;
-  background-clip: text;
-  /* The tight letter-spacing would otherwise clip the last letter's edge. */
-  padding-right: 0.06em;
-  margin-right: -0.06em;
-}
-
-.titleSuffix {
-  font-size: 0.3em;
-  letter-spacing: 0;
-  margin-left: 0.15em;
-}
-
-/* The first "o" in a title is a working clock. */
-.titleClock {
-  display: inline-block;
-  width: 0.6em;
-  height: 0.6em;
-  margin: 0 0.02em -0.01em 0.035em;
-  border-radius: 50%;
-  letter-spacing: 0;
-  vertical-align: baseline;
-  cursor: pointer;
-}
-.titleClock:focus-visible {
-  outline-color: var(--ground);
-}
-.titleClock svg {
-  display: block;
-  overflow: visible;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
-}
-.titleClock:hover svg {
-  transform: rotate(-10deg);
-}
-.titleClock:active svg {
-  transform: scale(0.92);
-}
-.titleClock circle {
-  fill: var(--sun);
-  stroke: var(--ground);
-  stroke-width: 13;
-}
-.titleClock line {
-  stroke: var(--on-sun);
-  stroke-width: 8;
-  stroke-linecap: round;
-  transform-origin: 50px 50px;
-  transition: transform 1.4s cubic-bezier(0.3, 0, 0.2, 1);
-  animation: wind 1.4s cubic-bezier(0.3, 0, 0.2, 1) backwards;
-}
-/* On load the hands wind from twelve to the current time. */
-@keyframes wind {
-  from {
-    transform: rotate(0);
-  }
-}
-
-/* ---------- Clock ---------- */
-
-.clock {
-  align-self: flex-end;
-  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 1.5rem;
+  overflow: hidden;
   font-weight: 700;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: flex-grow 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.stripe.open {
+  flex-grow: 7;
+  min-width: 8rem; /* room for the time on a phone */
   cursor: default;
+}
+.stripe:has(:focus-visible) {
+  outline: 3px solid;
+  outline-offset: -6px;
+}
+
+.stripeTime {
+  font-size: clamp(1.375rem, 3.2vw, 3.5rem);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* A closed stripe says which hour it is when pointed at. */
+.stripeHour {
+  font-size: 1.125rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+@media (hover: hover) {
+  .stripe:not(.open):hover {
+    flex-grow: 2.5;
+  }
+  .stripe:hover .stripeHour {
+    opacity: 1;
+  }
+}
+
+/* Marks the current hour while another one is open. */
+.stripeNow {
+  position: absolute;
+  top: 1.5rem;
+  left: calc(50% - 0.25rem);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 /* Clock tooltip: pin icon next to the location */
 .clockLocation {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 .clockLocation svg {
   width: 14px;
   height: 14px;
 }
 
+/* ---------- Title ---------- */
+
+.title {
+  /* As big as it can be, up to 11.6vw, without outgrowing the page. */
+  font-size: min(
+    max(3.25rem, 11.6vw),
+    20vh,
+    calc((100vw - 2 * var(--gutter)) / (var(--chars) * 0.56))
+  );
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.07em;
+  white-space: nowrap;
+  /* Lines the first letter's stem up with the text below. */
+  margin-left: -0.02em;
+}
+.titleSuffix {
+  font-size: 0.28em;
+  letter-spacing: 0;
+  margin-left: 0.2em;
+}
+
 /* ---------- Status message ---------- */
 
 .message {
-  font-size: clamp(1.25rem, 2.6vw, 2.25rem);
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: clamp(1.0625rem, 1.5vw, 1.5rem);
+  line-height: 1.4;
 }
 
-/* ---------- Link cards (SocialLinkCard): arches cut through the ground ---------- */
+/* ---------- Link cards (SocialLinkCard) ---------- */
 
 .connections {
-  /* A row of small arches standing on the bottom edge of the screen. */
-  margin-top: auto;
-  padding-top: 3.5rem; /* room for a card's tooltip under the message */
   display: flex;
   flex-wrap: wrap;
-  gap: var(--pillar);
+  gap: 0.5rem;
+  /* Lines the first icon up with the text above. */
+  margin: 0.75rem -0.75rem 0;
 }
 
 .connection {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
   gap: 0.5rem;
-  width: clamp(5.5rem, 11vw, 9rem);
-  height: clamp(7.5rem, 13vw, 10.5rem);
-  padding-bottom: 1rem;
-  border-radius: 999px 999px 0 0;
-  background: var(--sky);
-  color: var(--ground);
-  font-size: clamp(1rem, 1.4vw, 1.1875rem);
-  font-weight: 600;
-  line-height: 1.2;
+  min-width: 5.5rem;
+  padding: 0.625rem 0.5rem 0.5rem;
+  border-radius: 0.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
   cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
 }
 .connection svg {
-  width: clamp(2rem, 3.4vw, 2.75rem);
-  height: clamp(2rem, 3.4vw, 2.75rem);
-  transition: transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
+  width: 2.625rem;
+  height: 2.625rem;
 }
-
-/* Not built yet: only the outline of the arch is marked out. */
-.connection.unfinished {
-  background: transparent;
-  color: var(--sky);
-  border: 2px dashed var(--sky);
-  border-bottom: 0;
-}
-
-/* The light comes on in the arch you're pointing at. */
 .connection:hover,
 .connection:focus-visible {
-  background: var(--sun);
-  border-color: var(--sun);
-  color: var(--on-sun);
-}
-.connection:hover svg,
-.connection:focus-visible svg {
-  transform: translateY(-4px);
-}
-.connection:active svg {
-  transform: translateY(0);
+  background: var(--ink);
+  color: var(--ground);
 }
 
-/* With room to spare, the links sit beside the message instead of under it. */
-@media (min-width: 900px) {
-  .ground:has(> .connections) {
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 2rem;
+/*
+ * With room to spare, or on a phone held sideways, the links sit beside the
+ * title instead of under it.
+ */
+@media (min-width: 900px), (min-width: 760px) and (max-height: 500px) {
+  .content:has(> .connections) {
+    grid-template-columns: 1fr auto;
+  }
+  .content > .connections {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+    margin-top: 0;
+    margin-bottom: -0.5rem;
   }
 }
 
@@ -237,13 +174,14 @@
 
 /* The class is doubled to outrank react-tooltip's own styles. */
 .tooltip.tooltip {
-  --rt-color-dark: var(--sun);
-  --rt-color-white: var(--on-sun);
+  --rt-color-dark: var(--ink);
+  --rt-color-white: var(--ground);
   --rt-opacity: 1;
   z-index: 2;
-  /* Small enough to fit above the end cards on a phone. */
   padding: 0.5rem 0.75rem;
   font-size: 0.9375rem;
   font-weight: 700;
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
+  /* Keeps it visible over a stripe of its own colour. */
+  box-shadow: 0 0 0 2px var(--ground);
 }

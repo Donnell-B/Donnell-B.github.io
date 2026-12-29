@@ -24,6 +24,4 @@ export type SocialLinkCardProps = {
   clipboardCopyText?: string;
   /** Icon shown above the label, usually an inline Bootstrap Icons SVG. */
   icon: ReactElement;
-  /** Draws the card as a dashed outline, for something that isn't built yet. */
-  unfinished?: boolean;
 };

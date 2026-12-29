@@ -9,7 +9,7 @@ const copyLink = (clipboardText: string) => {
 };
 
 /**
- * One link card: an arch with an icon, a label and an optional tooltip.
+ * One link card: an icon, a label and an optional tooltip.
  * It is a real link when it opens something, and a button otherwise, so both
  * work from the keyboard.
  *
@@ -24,7 +24,6 @@ export function SocialLinkCard({
   SocialLink,
   icon,
   AltToolTip,
-  unfinished,
 }: SocialLinkCardProps) {
   const [currentToolTipText, updateToolTipText] = useState(ToolTip);
 
@@ -56,7 +55,6 @@ export function SocialLinkCard({
     );
   }
 
-  const className = unfinished ? "connection unfinished" : "connection";
   const isWebPage = SocialLink?.startsWith("http");
 
   return (
@@ -64,7 +62,7 @@ export function SocialLinkCard({
       {clickAction === ClickActions.openLink ? (
         <a
           id={name}
-          className={className}
+          className="connection"
           href={SocialLink}
           // Web pages open in a new tab; mailto: links open the mail app.
           target={isWebPage ? "_blank" : undefined}
@@ -76,7 +74,7 @@ export function SocialLinkCard({
         <button
           type="button"
           id={name}
-          className={className}
+          className="connection"
           onClick={() => {
             if (clickAction === ClickActions.copyTextToClipboard)
               copyAndChangeToolTip("Copied!", clipboardCopyText ?? "");

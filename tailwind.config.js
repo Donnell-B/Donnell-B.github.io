@@ -5,21 +5,20 @@ export default {
     extend: {
       fontFamily: { sans: "var(--font)" },
       colors: {
-        // The site palette; see src/theme.css.
-        sky: "var(--sky)",
+        // The site's two colours; see src/theme.css.
         ground: "var(--ground)",
-        sun: { DEFAULT: "var(--sun)", foreground: "var(--on-sun)" },
+        ink: "var(--ink)",
 
-        // The names shadcn/ui components expect, for content in the ground.
+        // The names shadcn/ui components expect.
         background: "var(--ground)",
-        foreground: "var(--sky)",
-        card: { DEFAULT: "var(--sky)", foreground: "var(--ground)" },
-        popover: { DEFAULT: "var(--sun)", foreground: "var(--on-sun)" },
-        primary: { DEFAULT: "var(--sky)", foreground: "var(--ground)" },
-        accent: { DEFAULT: "var(--sun)", foreground: "var(--on-sun)" },
-        border: "var(--sky)",
-        input: "var(--sky)",
-        ring: "var(--sun)",
+        foreground: "var(--ink)",
+        card: { DEFAULT: "var(--ground)", foreground: "var(--ink)" },
+        popover: { DEFAULT: "var(--ink)", foreground: "var(--ground)" },
+        primary: { DEFAULT: "var(--ink)", foreground: "var(--ground)" },
+        accent: { DEFAULT: "var(--ink)", foreground: "var(--ground)" },
+        border: "var(--ink)",
+        input: "var(--ink)",
+        ring: "var(--ink)",
       },
     },
   },
